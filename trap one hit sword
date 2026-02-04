@@ -1,0 +1,76 @@
+package com.example.onehitsword;
+
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+
+@Mod(OneHitSwordMod.MOD_ID)
+public class OneHitSwordMod {
+    public static final String MOD_ID = "onehitsword";
+
+    public OneHitSwordMod() {
+        IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
+        ModItems.register(bus);
+    }
+}
+package com.example.onehitsword;
+
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.item.Tiers;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegistryObject;
+import net.minecraftforge.eventbus.api.IEventBus;
+
+public class ModItems {
+    public static final DeferredRegister<Item> ITEMS =
+            DeferredRegister.create(ForgeRegistries.ITEMS, OneHitSwordMod.MOD_ID);
+
+    public static final RegistryObject<Item> ONE_HIT_SWORD = ITEMS.register(
+            "one_hit_sword",
+            () -> new OneHitSwordItem(
+                    Tiers.NETHERITE,
+                    new Item.Properties().stacksTo(1).fireResistant()
+            )
+    );
+
+    public static void register(IEventBus bus) {
+        ITEMS.register(bus);
+    }
+}
+package com.example.onehitsword;
+
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.item.Tier;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.InteractionHand;
+
+public class OneHitSwordItem extends SwordItem {
+
+    public OneHitSwordItem(Tier tier, Properties properties) {
+        super(tier, 0, 0.0F, properties);
+    }
+
+    @Override
+    public boolean hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
+        // Instantly kill the target
+        target.setHealth(0.0F);
+        target.die(target.damageSources().genericKill());
+
+        // Optional: damage the sword (remove if you want unbreakable)
+        stack.hurtAndBreak(1, attacker, 
+            entity -> entity.broadcastBreakEvent(InteractionHand.MAIN_HAND));
+
+        return true;
+    }
+}
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "onehitsword:item/one_hit_sword"
+  }
+}
+assets/onehitsword/textures/item/one_hit_sword.png
